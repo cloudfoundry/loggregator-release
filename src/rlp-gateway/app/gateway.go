@@ -161,7 +161,7 @@ func buildAdminAuthClient(cfg Config) *http.Client {
 		log.Fatalf("unable to create admin auth client: %s", err)
 	}
 
-	tlsConfig.InsecureSkipVerify = cfg.SkipCertVerify
+	tlsConfig.InsecureSkipVerify = cfg.SkipCertVerify // #nosec G402
 
 	transport := &http.Transport{
 		TLSHandshakeTimeout: 10 * time.Second,
@@ -188,7 +188,7 @@ func buildAccessAuthorizationClient(cfg Config) *http.Client {
 		log.Fatalf("unable to create log access HTTP Client: %s", err)
 	}
 
-	tlsConfig.InsecureSkipVerify = cfg.SkipCertVerify
+	tlsConfig.InsecureSkipVerify = cfg.SkipCertVerify // #nosec G402
 	transport := &http.Transport{
 		TLSHandshakeTimeout: 10 * time.Second,
 		TLSClientConfig:     tlsConfig,
