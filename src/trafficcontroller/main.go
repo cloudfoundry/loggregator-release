@@ -76,7 +76,7 @@ func uaaHTTPClient(conf *app.Config) *http.Client {
 		log.Fatalf("Unable to create UAA HTTP Client: %s", err)
 	}
 
-	tlsConfig.InsecureSkipVerify = conf.SkipCertVerify
+	tlsConfig.InsecureSkipVerify = conf.SkipCertVerify // #nosec G402
 
 	transport := &http.Transport{
 		TLSHandshakeTimeout: 10 * time.Second,
@@ -101,7 +101,7 @@ func ccHTTPClient(conf *app.Config) *http.Client {
 	if err != nil {
 		log.Fatalf("Unable to create CC HTTP Client: %s", err)
 	}
-	tlsConfig.InsecureSkipVerify = conf.SkipCertVerify
+	tlsConfig.InsecureSkipVerify = conf.SkipCertVerify // #nosec G402
 	transport := &http.Transport{
 		TLSHandshakeTimeout: 10 * time.Second,
 		TLSClientConfig:     tlsConfig,
