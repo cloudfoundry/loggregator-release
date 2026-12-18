@@ -25,6 +25,7 @@ import (
 	fileutils "go.step.sm/crypto/internal/utils/file"
 	"go.step.sm/crypto/keyutil"
 	"go.step.sm/crypto/mldsa"
+	"go.step.sm/crypto/tpm/tss2"
 	"go.step.sm/crypto/x25519"
 )
 
@@ -515,17 +516,26 @@ func Parse(b []byte, opts ...Options) (any, error) {
 			return nil, errors.Errorf("error parsing %s: key is not 32 bytes", ctx.filename)
 		}
 		return x25519.PrivateKey(block.Bytes), nil
+	case "TSS2 PRIVATE KEY":
+		key, err := tss2.ParsePrivateKey(block.Bytes)
+		return key, errors.Wrapf(err, "error parsing %s", ctx.filename)
 	default:
 		return nil, errors.Errorf("error decoding %s: contains an unexpected header '%s'", ctx.filename, block.Type)
 	}
 }
 
 // ParseKey returns the key or the public key of a certificate or certificate
-// signing request in the given PEM-encoded bytes.
+// signing request in the given PEM-encoded bytes. A TSS2 private key is
+// returned as a *tss2.TPMKey.
 func ParseKey(b []byte, opts ...Options) (any, error) {
 	k, err := Parse(b, opts...)
 	if err != nil {
 		return nil, err
+	}
+	// The private part of a TSS2 key only exists inside the TPM, so there is no
+	// crypto key to extract.
+	if key, ok := k.(*tss2.TPMKey); ok {
+		return key, nil
 	}
 	return keyutil.ExtractKey(k)
 }
@@ -536,7 +546,8 @@ func ParseKey(b []byte, opts ...Options) (any, error) {
 //
 // Supported keys algorithms are RSA and EC. Supported standards for private
 // keys are PKCS#1, PKCS#8, RFC5915 for EC, and base64-encoded DER for
-// certificates and public keys.
+// certificates and public keys. TSS2 private keys are returned as a
+// *tss2.TPMKey.
 func Read(filename string, opts ...Options) (any, error) {
 	b, err := fileutils.ReadFile(filename)
 	if err != nil {
@@ -614,6 +625,13 @@ func Serialize(in any, opts ...Options) (*pem.Block, error) {
 		if p, err = marshalPKCS8PrivateKey(k); err != nil {
 			return nil, err
 		}
+	case *ssh.CompositePrivateKey:
+		// The hybrid ML-DSA-44 and Ed25519 key has no PKCS#8 form. Its only
+		// private key encoding is the OpenSSH format from golang.org/x/crypto/ssh.
+		if ctx.pkcs8 {
+			return nil, fmt.Errorf("cannot serialize type '*ssh.CompositePrivateKey' as a PKCS#8 private key")
+		}
+		return SerializeOpenSSHPrivateKey(k, withContext(ctx))
 	case ed25519.PrivateKey:
 		isPrivateKey = true
 		if !ctx.pkcs8 && ctx.openSSH {

@@ -249,7 +249,18 @@ func DecryptPKCS8PrivateKey(data, password []byte) ([]byte, error) {
 		return nil, err
 	}
 
+	// The IV and the encrypted data come from the input, and the CBC decrypter
+	// panics if the IV is not one block long or the data is not a whole number
+	// of blocks.
 	data = pki.PrivateKey
+	blockSize := block.BlockSize()
+	if len(iv) != blockSize {
+		return nil, errors.New("error decrypting PEM: invalid IV length")
+	}
+	if len(data) == 0 || len(data)%blockSize != 0 {
+		return nil, errors.New("error decrypting PEM: invalid padding")
+	}
+
 	mode := cipher.NewCBCDecrypter(block, iv)
 	mode.CryptBlocks(data, data)
 
@@ -259,12 +270,7 @@ func DecryptPKCS8PrivateKey(data, password []byte) ([]byte, error) {
 	//	[x y z 2 2]
 	//	[x y 7 7 7 7 7 7 7]
 	// If we detect a bad padding, we assume it is an invalid password.
-	blockSize := block.BlockSize()
 	dlen := len(data)
-	if dlen == 0 || dlen%blockSize != 0 {
-		return nil, errors.New("error decrypting PEM: invalid padding")
-	}
-
 	last := int(data[dlen-1])
 	if dlen < last {
 		return nil, x509.IncorrectPasswordError
