@@ -19,7 +19,7 @@ code.cloudfoundry.org/go-metric-registry
 code.cloudfoundry.org/go-pubsub
 code.cloudfoundry.org/go-pubsub/internal/node
 code.cloudfoundry.org/go-pubsub/pubsub-gen/setters
-# code.cloudfoundry.org/tlsconfig v0.75.0
+# code.cloudfoundry.org/tlsconfig v0.76.0
 ## explicit; go 1.27.3
 code.cloudfoundry.org/tlsconfig
 code.cloudfoundry.org/tlsconfig/certtest
@@ -62,6 +62,11 @@ github.com/google/go-cmp/cmp/internal/diff
 github.com/google/go-cmp/cmp/internal/flags
 github.com/google/go-cmp/cmp/internal/function
 github.com/google/go-cmp/cmp/internal/value
+# github.com/google/go-tpm v0.9.8
+## explicit; go 1.22
+github.com/google/go-tpm/legacy/tpm2
+github.com/google/go-tpm/tpmutil
+github.com/google/go-tpm/tpmutil/tbs
 # github.com/google/pprof v0.0.0-20261207092506-5fc685c84086
 ## explicit; go 1.26.0
 github.com/google/pprof/profile
@@ -143,18 +148,18 @@ github.com/prometheus/procfs/internal/parsers
 # github.com/square/certstrap v1.4.1
 ## explicit; go 1.27.3
 github.com/square/certstrap/pkix
-# go.step.sm/crypto v0.92.1
+# go.step.sm/crypto v0.96.0
 ## explicit; go 1.26.0
 go.step.sm/crypto/fingerprint
-go.step.sm/crypto/internal/bcrypt_pbkdf
 go.step.sm/crypto/internal/emoji
 go.step.sm/crypto/internal/utils/convert
+go.step.sm/crypto/internal/utils/cryptoutil
 go.step.sm/crypto/internal/utils/file
 go.step.sm/crypto/internal/utils/utfbom
 go.step.sm/crypto/keyutil
 go.step.sm/crypto/mldsa
 go.step.sm/crypto/pemutil
-go.step.sm/crypto/randutil
+go.step.sm/crypto/tpm/tss2
 go.step.sm/crypto/x25519
 # go.yaml.in/yaml/v3 v3.0.6
 ## explicit; go 1.16
@@ -241,7 +246,7 @@ golang.org/x/tools/internal/pkgbits
 golang.org/x/tools/internal/stdlib
 golang.org/x/tools/internal/typesinternal
 golang.org/x/tools/internal/versions
-# google.golang.org/genproto/googleapis/rpc v0.0.0-20261104224025-d1e00e9f33ab
+# google.golang.org/genproto/googleapis/rpc v0.0.0-20261202194610-22e8acf14972
 ## explicit; go 1.26.0
 google.golang.org/genproto/googleapis/rpc/status
 # google.golang.org/grpc v1.86.0

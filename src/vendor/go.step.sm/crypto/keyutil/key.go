@@ -83,14 +83,18 @@ func GenerateDefaultKeyPair() (crypto.PublicKey, crypto.PrivateKey, error) {
 // GenerateKey generates a key of the given type (kty), it can be "EC", "RSA",
 // "OKP", "AKP", or "oct". The crv parameter is the curve for EC and OKP keys,
 // and the algorithm to use for AKP (ML-DSA) keys. The values "Ed25519",
-// "X25519", "ML-DSA-44", "ML-DSA-65", and "ML-DSA-87" can also be used as kty,
-// in which case crv is ignored.
+// "X25519", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", and "ML-DSA-44-ED25519" can
+// also be used as kty, in which case crv is ignored. "ML-DSA-44-ED25519" is the
+// hybrid ML-DSA-44 and Ed25519 key defined by SSH, and it is only usable with
+// SSH keys and certificates.
 func GenerateKey(kty, crv string, size int) (crypto.PrivateKey, error) {
 	switch kty {
 	case "EC", "RSA", "OKP", "AKP":
 		return GenerateSigner(kty, crv, size)
 	case "ML-DSA-44", "ML-DSA-65", "ML-DSA-87":
 		return generateAKPKey(kty)
+	case "ML-DSA-44-ED25519":
+		return generateCompositeKey()
 	case "Ed25519", "X25519":
 		return generateOKPKey(kty)
 	case "oct":
@@ -104,7 +108,8 @@ func GenerateKey(kty, crv string, size int) (crypto.PrivateKey, error) {
 // configuration. The key type (kty) can be "EC", "RSA", "OKP", or "AKP". The
 // crv parameter is the curve for EC and OKP keys, and the algorithm to use for
 // AKP (ML-DSA) keys. The values "Ed25519", "X25519", "ML-DSA-44", "ML-DSA-65",
-// and "ML-DSA-87" can also be used as kty, in which case crv is ignored.
+// "ML-DSA-87", and "ML-DSA-44-ED25519" can also be used as kty, in which case crv
+// is ignored.
 func GenerateKeyPair(kty, crv string, size int) (crypto.PublicKey, crypto.PrivateKey, error) {
 	signer, err := GenerateSigner(kty, crv, size)
 	if err != nil {
@@ -123,7 +128,8 @@ func GenerateDefaultSigner() (crypto.Signer, error) {
 // crypto.Signer. The key type (kty) can be "EC", "RSA", "OKP", or "AKP". The
 // crv parameter is the curve for EC and OKP keys, and the algorithm to use for
 // AKP (ML-DSA) keys. The values "Ed25519", "X25519", "ML-DSA-44", "ML-DSA-65",
-// and "ML-DSA-87" can also be used as kty, in which case crv is ignored.
+// "ML-DSA-87", and "ML-DSA-44-ED25519" can also be used as kty, in which case crv
+// is ignored.
 func GenerateSigner(kty, crv string, size int) (crypto.Signer, error) {
 	switch kty {
 	case "EC":
@@ -136,6 +142,8 @@ func GenerateSigner(kty, crv string, size int) (crypto.Signer, error) {
 		return generateAKPKey(crv)
 	case "ML-DSA-44", "ML-DSA-65", "ML-DSA-87":
 		return generateAKPKey(kty)
+	case "ML-DSA-44-ED25519":
+		return generateCompositeKey()
 	case "Ed25519", "X25519":
 		return generateOKPKey(kty)
 	default:
@@ -283,6 +291,20 @@ func generateAKPKey(alg string) (crypto.Signer, error) {
 		return nil, errors.Errorf("missing or invalid value for argument 'alg', "+
 			"expected 'ML-DSA-44', 'ML-DSA-65', or 'ML-DSA-87', but got '%s'", alg)
 	}
+}
+
+// generateCompositeKey generates a hybrid ML-DSA-44 and Ed25519 key for use
+// with SSH. The key type is ssh-mldsa44-ed25519, the only hybrid type defined
+// by the SSH composite signature draft. It requires Go 1.27 or later.
+func generateCompositeKey() (crypto.Signer, error) {
+	if !mldsa.Supported {
+		return nil, errors.New("mldsa is not supported")
+	}
+	key, err := ssh.GenerateCompositeKey(ssh.KeyAlgoMLDSA44Ed25519)
+	if err != nil {
+		return nil, fmt.Errorf("error generating ML-DSA-44-ED25519 key: %w", err)
+	}
+	return key, nil
 }
 
 func generateOctKey(size int) (any, error) {
