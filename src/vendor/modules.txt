@@ -82,7 +82,7 @@ github.com/gorilla/websocket
 # github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822
 ## explicit
 github.com/munnerz/goautoneg
-# github.com/onsi/ginkgo/v2 v2.40.1
+# github.com/onsi/ginkgo/v2 v2.40.3
 ## explicit; go 1.26.7
 github.com/onsi/ginkgo/v2
 github.com/onsi/ginkgo/v2/config

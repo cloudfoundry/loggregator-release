@@ -74,8 +74,8 @@ github.com/mfridman/tparse v0.20.0 h1:HSvbNh4OTDOlz90Zn+JVaftb+f2/Mcg9XT1FoK28C2
 github.com/mfridman/tparse v0.20.0/go.mod h1:OTYAs2BlIOtfsOHf8V3F7R/jRZwj2GgkezGBJXc7up0=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
 github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822/go.mod h1:+n7T8mK8HuQTcFwEeznm/DIxMOiR9yIdICNftLE1DvQ=
-github.com/onsi/ginkgo/v2 v2.40.1 h1:nrCRUsza79pS1jLQMXcwPNrJuRx6rmX0YD+wDdtaR8w=
-github.com/onsi/ginkgo/v2 v2.40.1/go.mod h1:DT/+EFpB5qnMjbiNcNlC3JmV9eyevTF2S54dNGLOaAQ=
+github.com/onsi/ginkgo/v2 v2.40.3 h1:+P//YQWSxXAj/LJewl1pbdVN9PDIBfr/mTNxp8HEJX0=
+github.com/onsi/ginkgo/v2 v2.40.3/go.mod h1:DT/+EFpB5qnMjbiNcNlC3JmV9eyevTF2S54dNGLOaAQ=
 github.com/onsi/gomega v1.47.4 h1:0byCqnpv40rM3o3BB5r7rf0cAMgB1zrGImTDiD1ml2U=
 github.com/onsi/gomega v1.47.4/go.mod h1:1AlNjg7LlWHAPZ1sb4dQZajlE80od5Z2gJzxToZVsxk=
 github.com/pandatix/go-abnf v0.6.0 h1:Gg27skT9vWVrBpVdUjIt23tGAG8hBAn0K5fQGGGzs6g=
